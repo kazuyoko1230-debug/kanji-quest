@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#172554">
+<title>かんじクエスト v2.0</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--sky:#dbeafe;--gold:#fbbf24;--cream:#fffaf0;--ink:#1e293b;--muted:#64748b;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#dbeafe 0,#f0f9ff 48%,#fef3c7 100%);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:var(--ink);min-height:100vh}
+button{font:inherit;touch-action:manipulation;cursor:pointer}#app{max-width:900px;margin:auto;padding:12px 14px 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--navy);color:#fff;border:4px solid #0f1d49;border-radius:18px;padding:12px 15px;box-shadow:0 5px 0 #0f1d49}
+.brand{font-weight:1000;font-size:clamp(22px,5vw,32px);letter-spacing:.04em;text-shadow:2px 2px #1d4ed8}.brand span{color:#fde68a}.topstats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#253b78;border:1px solid #5871b6;border-radius:99px;padding:6px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.screen{display:none}.screen.active{display:block}.hero{margin:14px 0;background:linear-gradient(135deg,#1e40af,#2563eb 60%,#38bdf8);border:4px solid #1e3a8a;border-radius:22px;color:#fff;padding:18px;text-align:center;box-shadow:0 6px 0 #1e3a8a;position:relative;overflow:hidden}
+.hero:after{content:"✦　✧　✦";position:absolute;right:12px;top:10px;color:#fde68a;font-size:22px}.hero h1{font-size:clamp(28px,7vw,43px);margin:4px 0;text-shadow:3px 3px #172554}.hero p{margin:6px 0 0;font-weight:700;color:#e0f2fe}
+.heroart{font-size:clamp(50px,12vw,78px);line-height:1.25;margin:4px}
+.panel{background:var(--cream);border:3px solid #d6a84b;border-radius:18px;padding:15px;margin:13px 0;box-shadow:0 4px 0 #c18b32}
+.panel h2{margin:0 0 10px;font-size:21px;color:#78350f}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:900;min-height:48px;background:var(--blue);color:white;box-shadow:0 4px 0 #1e40af}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1e40af}.btn.gold{background:#f59e0b;box-shadow:0 4px 0 #b45309;color:#422006}.btn.soft{background:#e0e7ff;color:#1e3a8a;box-shadow:0 4px 0 #a5b4fc}.btn.dark{background:#334155;box-shadow:0 4px 0 #0f172a}.btn:disabled{opacity:.45}
+.full{width:100%}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stage{border:3px solid #94a3b8;border-radius:16px;background:#f8fafc;padding:12px;text-align:left;min-height:116px;color:var(--ink);box-shadow:0 3px 0 #94a3b8;position:relative}
+.stage .emoji{font-size:30px}.stage strong{display:block;font-size:16px;margin:3px 0}.stage small{color:var(--muted);font-weight:700}.stage.done{border-color:#16a34a;background:#f0fdf4;box-shadow:0 3px 0 #15803d}.stage.lock{opacity:.55;filter:grayscale(.7)}
+.stage .stamp{position:absolute;right:8px;top:8px;font-size:12px;font-weight:900;color:#15803d}
+.charrow{display:flex;align-items:center;gap:14px}.avatar{font-size:56px;background:#dbeafe;border:3px solid #60a5fa;border-radius:18px;padding:5px 12px}.xpbar{height:13px;background:#cbd5e1;border:2px solid #94a3b8;border-radius:99px;overflow:hidden;margin:7px 0}.xpfill{height:100%;background:linear-gradient(90deg,#fbbf24,#f97316);width:0}
+.muted{color:var(--muted);font-size:13px;font-weight:650;line-height:1.55}.tag{display:inline-block;border-radius:99px;background:#dbeafe;color:#1e40af;padding:5px 10px;font-size:12px;font-weight:900}
+.battlehead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.battlefield{background:linear-gradient(#bae6fd 0 55%,#86efac 55% 100%);border:3px solid #60a5fa;border-radius:18px;padding:14px;margin:12px 0;text-align:center;min-height:145px;display:flex;align-items:center;justify-content:space-around}
+.fighter{font-size:clamp(52px,13vw,84px);filter:drop-shadow(2px 4px 0 #ffffff99)}.fighter.hit{animation:hit .25s}@keyframes hit{50%{transform:translateX(12px) rotate(12deg);opacity:.6}}
+.hp{height:12px;background:#fecaca;border:2px solid #b91c1c;border-radius:99px;overflow:hidden}.hp>div{height:100%;background:#22c55e;width:100%;transition:width .3s}
+.questionbox{text-align:center;padding:12px 6px}.sentence{font-size:clamp(24px,6vw,34px);font-weight:1000;line-height:1.6;margin:8px 0}.target{color:#1d4ed8;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{min-height:62px;border:3px solid #93c5fd;border-radius:14px;background:#eff6ff;color:#1e3a8a;font-size:clamp(20px,5vw,25px);font-weight:1000;box-shadow:0 3px 0 #60a5fa}.choice.correct{background:#dcfce7;border-color:#22c55e;color:#166534}.choice.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b}.choice:disabled{opacity:1}
+.feedback{display:none;padding:12px;border-radius:13px;margin-top:12px;font-weight:900;line-height:1.5}.feedback.show{display:block}.good{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}
+.result{text-align:center}.bigscore{font-size:48px;color:#1d4ed8;font-weight:1000}.badgegrid{display:flex;gap:8px;flex-wrap:wrap}.badgeitem{background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:8px;font-weight:850;font-size:13px}
+.review{border-top:1px dashed #d6a84b;padding:9px 0;text-align:left}.hidden{display:none!important}
+footer{text-align:center;color:#64748b;font-size:11px;padding:14px}
+@media(min-width:650px){.map{grid-template-columns:repeat(3,1fr)}.battlelayout{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}}
+@media(max-width:380px){#app{padding:8px}.panel{padding:11px}.pill{font-size:11px}.stage{padding:9px}}
+
+/* v2.0 companion systems */
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.charpick,.helperpick{border:2px solid #cbd5e1;background:#fff;border-radius:14px;padding:10px 6px;text-align:center;color:#1e293b;box-shadow:0 3px 0 #cbd5e1}
+.charpick.selected,.helperpick.selected{border-color:#2563eb;background:#eff6ff;box-shadow:0 3px 0 #1d4ed8}
+.charpick .face,.helperpick .face{font-size:34px;display:block;margin-bottom:4px}
+.charpick strong,.helperpick strong{display:block;font-size:14px}
+.charpick small,.helperpick small{display:block;font-size:11px;color:#64748b;margin-top:3px}
+.helperpick.locked{opacity:.48;filter:grayscale(1)}
+.helpergrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.helperpick{display:flex;align-items:center;gap:8px;text-align:left;padding:9px}
+.helperpick .face{font-size:30px;margin:0}
+.helperpick .meta{min-width:0}
+.helperpick .meta small{line-height:1.35}
+.helperpick:disabled{cursor:default}
+.sectionnote{font-size:12px;color:#64748b;line-height:1.6;margin:6px 0 10px}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn.mini{padding:10px 12px;font-size:14px;width:auto;flex:1}
+#helperAction:disabled{opacity:.45;cursor:not-allowed}
+#helperStatus{font-size:13px;font-weight:800;color:#7c3aed;min-height:20px;margin-top:6px}
+@media(max-width:420px){.roster{gap:6px}.charpick{padding:8px 3px}.charpick .face{font-size:29px}.helpergrid{grid-template-columns:1fr}}
+
+</style></head>
+<body><div id="app">
+<header><div class="brand">⚔️ かんじ<span>クエスト</span></div><div class="topstats"><span class="pill" id="headLv">Lv.1</span><span class="pill" id="headXp">⭐ 0 EXP</span></div></header>
+
+<section id="home" class="screen active">
+<div class="hero"><div class="heroart">🧙🏻‍♂️　🦊　✨</div><h1>漢字の世界を ぼうけんしよう！</h1><p>漢字を読んで、モンスターをたおそう！</p></div>
+<div class="panel"><div class="charrow"><div class="avatar" id="avatar">🧙🏻‍♂️</div><div style="flex:1"><strong id="heroName">見ならいぼうけん者</strong><div class="muted" id="levelText">レベル 1</div><div class="xpbar"><div class="xpfill" id="xpfill"></div></div><div class="muted" id="xpText">つぎのレベルまで 50 EXP</div></div></div></div>
+
+<div class="panel">
+  <div class="sectionhead"><h2>🐾 ぼくの なかまたち</h2><span class="tag">主人公をえらぼう</span></div>
+  <p class="sectionnote">好きな動物を選んで冒険に出発！ 経験値やレベルは、どのキャラクターを選んでも引きつがれるよ。</p>
+  <div class="roster" id="mainRoster"></div>
+</div>
+<div class="panel">
+  <div class="sectionhead"><h2>📜 昔話の おたすけキャラ</h2><span class="tag" id="helperCount">0 / 6</span></div>
+  <p class="sectionnote">ステージクリアや特別なチャレンジで仲間になるよ。冒険に連れていく助っ人を1人えらぼう！</p>
+  <div class="helpergrid" id="helperRoster"></div>
+  <div class="sectionnote" id="helperGoal">ステージをクリアして、助っ人をふやそう！</div>
+</div>
+
+<div class="panel"><div class="sectionhead"><h2>🗺️ ぼうけんマップ</h2><span class="tag">ステージをえらぼう</span></div><div class="map" id="map"></div></div>
+<div class="panel"><h2>🎖️ ぼうけんのきろく</h2><div class="badgegrid" id="badges"><span class="muted">バッジをあつめよう！</span></div><p class="muted" id="recordline">まだ ぼうけんの記録はありません。</p><button class="btn soft full" id="resetProgress">記録をリセット</button></div>
+</section>
+
+<section id="battle" class="screen">
+<div class="panel">
+<div class="battlehead"><span class="tag" id="stageTag">はじまりの草原</span><strong id="qcount">第1問 / 10問</strong><span class="tag" id="combo">🔥 0コンボ</span></div>
+<div class="xpbar"><div class="xpfill" id="qprogress"></div></div>
+<div class="battlefield"><div><div class="fighter" id="heroSprite">🧙🏻‍♂️</div><strong>ゆうしゃ</strong><div class="hp"><div id="heroHp"></div></div></div><div style="font-size:22px;font-weight:1000;color:#7c2d12">VS</div><div><div class="fighter" id="monster">🟢</div><strong id="monsterName">ぷるるん</strong><div class="hp"><div id="monsterHp"></div></div></div></div>
+<div class="actionrow">
+  <button class="btn gold mini" id="helperAction">✨ 助っ人の力をつかう</button>
+  <span class="tag" id="activeHelperLabel">助っ人：なし</span>
+</div>
+<div id="helperStatus" aria-live="polite"></div>
+
+<div class="questionbox"><span class="tag" id="gradeTag">小学2年生</span><div class="sentence" id="sentence">青い空を見上げる。</div><div style="font-weight:850;color:#475569">青い字の読み方は？</div></div>
+<div class="choices" id="choices"></div><div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="btn full hidden" id="next" style="margin-top:12px">つぎへ ➜</button>
+</div>
+</section>
+
+<section id="finish" class="screen">
+<div class="panel result"><div style="font-size:64px" id="finishArt">🏆</div><h2 id="finishTitle">ステージクリア！</h2><div class="bigscore" id="score">8 / 10</div><div style="font-size:28px" id="stars">⭐⭐⭐</div><p id="finishMessage" style="font-weight:900;font-size:18px">よくがんばったね！</p><p class="muted" id="gain">50 EXP をゲット！</p><div class="badgegrid" id="newBadges" style="justify-content:center"></div></div>
+<div class="panel"><h2>📖 とくべつれんしゅう</h2><div id="mistakeList"></div></div>
+<button class="btn gold full" id="again">もう一度チャレンジ</button><button class="btn soft full" id="backMap" style="margin-top:10px">マップにもどる</button>
+</section>
+<footer>かんじクエスト v2.0｜どうぶつたちと漢字の冒険<br>学習記録は、このブラウザ内に自動保存されます。</footer></div>
+<script>
+const Q=[
+[1,"山","山に のぼる。","やま","かわ","はやし","もり"],[1,"川","川で あそぶ。","かわ","うみ","いけ","たに"],[1,"学校","学校へ 行く。","がっこう","せんせい","きょうしつ","こうえん"],[1,"先生","先生の 話を 聞く。","せんせい","ともだち","おとな","がくせい"],[1,"花","花が さく。","はな","くさ","き","むし"],[1,"青","青い 空。","あお","あか","しろ","くろ"],[1,"赤","赤い くつ。","あか","あお","きいろ","しろ"],[1,"雨","雨が ふる。","あめ","ゆき","くも","かぜ"],[1,"犬","犬と さんぽする。","いぬ","ねこ","うま","とり"],[1,"本","本を 読む。","ほん","てがみ","もじ","え"],[1,"水","水を 飲む。","みず","ひ","つち","き"],[1,"手","手を あらう。","て","あし","め","みみ"],[1,"耳","耳で 音を 聞く。","みみ","くち","め","はな"],[1,"父","父と 出かける。","ちち","はは","あに","おとな"],[1,"母","母に おしえる。","はは","ちち","おとうと","いもうと"],[1,"森","森の 中を 歩く。","もり","はやし","やま","はら"],[1,"石","石を ひろう。","いし","いと","たけ","たま"],[1,"空","空を 見上げる。","そら","うみ","くも","ほし"],[1,"車","車に のる。","くるま","ふね","でんしゃ","ひこうき"],[1,"口","口を 大きく あける。","くち","め","みみ","て"],[1,"月","月が 光る。","つき","ひ","ほし","そら"],[1,"火","火を つかう。","ひ","みず","つち","かぜ"],[1,"木","木の 下で 休む。","き","はな","くさ","いし"],[1,"金","金の メダル。","きん","ぎん","どう","てつ"],[1,"土","土を ほる。","つち","みず","ひ","くも"],[1,"音","音を 聞く。","おと","こえ","うた","もじ"],[1,"名","名前を 書く。","な","まえ","みょう","めい"],[1,"目","目で 見る。","め","みみ","くち","て"],[1,"足","足で 歩く。","あし","て","ひざ","かお"],[1,"力","力を 出す。","ちから","こころ","からだ","あたま"],
+[2,"春","春に 花が さく。","はる","なつ","あき","ふゆ"],[2,"夏","夏は あつい。","なつ","はる","あき","ふゆ"],[2,"秋","秋に はっぱが 色づく。","あき","はる","ふゆ","なつ"],[2,"冬","冬に 雪が ふる。","ふゆ","なつ","はる","あき"],[2,"朝","朝ごはんを 食べる。","あさ","よる","ひる","ゆうがた"],[2,"昼","昼休みに あそぶ。","ひる","あさ","よる","ばん"],[2,"夜","夜に 星を 見る。","よる","あさ","ひる","ひ"],[2,"星","星が 光る。","ほし","つき","くも","ゆき"],[2,"雪","雪が つもる。","ゆき","あめ","かぜ","くも"],[2,"風","風が ふく。","かぜ","ひかり","おと","あめ"],[2,"東","東の 空が 明るい。","ひがし","にし","みなみ","きた"],[2,"西","西に 日が しずむ。","にし","ひがし","きた","みなみ"],[2,"南","南の しまへ 行く。","みなみ","きた","ひがし","にし"],[2,"北","北の ほうへ 進む。","きた","みなみ","にし","ひがし"],[2,"毎日","毎日 本を 読む。","まいにち","まいしゅう","まいあさ","まいばん"],[2,"時間","時間を まもる。","じかん","とけい","じゅんばん","きょう"],[2,"午後","午後 三時に 会う。","ごご","ごぜん","ひるま","あさ"],[2,"電車","電車で 学校へ 行く。","でんしゃ","じどうしゃ","きしゃ","ふね"],[2,"道","道を わたる。","みち","はし","えき","こうえん"],[2,"歩く","ゆっくり 歩く。","あるく","はしる","とぶ","およぐ"],[2,"走る","校庭を 走る。","はしる","あるく","とまる","すわる"],[2,"読む","本を 読む。","よむ","かく","きく","はなす"],[2,"話す","友だちと 話す。","はなす","きく","よむ","かく"],[2,"聞く","音楽を 聞く。","きく","みる","いう","よむ"],[2,"教室","教室で 勉強する。","きょうしつ","こうてい","としょかん","ろうか"],[2,"友人","友人と あそぶ。","ゆうじん","せんせい","かぞく","きょうだい"],[2,"新しい","新しい くつを はく。","あたらしい","ふるい","ながい","たかい"],[2,"古い","古い 本を 見つけた。","ふるい","あたらしい","おおきい","ちいさい"],[2,"強い","強い 風が ふく。","つよい","よわい","はやい","おそい"],[2,"弱い","弱い 力で おす。","よわい","つよい","おもい","かるい"],[2,"答える","しつもんに 答える。","こたえる","たずねる","おしえる","かんがえる"],[2,"考える","よく 考える。","かんがえる","おぼえる","わすれる","こたえる"],[2,"買う","店で パンを 買う。","かう","うる","つくる","もらう"],[2,"売る","店で やさいを 売る。","うる","かう","たべる","のむ"],[2,"海","海で およぐ。","うみ","かわ","いけ","みずうみ"],[2,"野原","野原に 花が さいている。","のはら","やまみち","たんぼ","はやし"],[2,"魚","魚を つる。","さかな","とり","むし","うま"],[2,"牛","牛が 草を 食べる。","うし","うま","ぶた","いぬ"],[2,"妹","妹と あそぶ。","いもうと","あね","あに","おとうと"],[2,"弟","弟と あそぶ。","おとうと","あに","いもうと","おとうさん"],[2,"兄","兄に 教えてもらう。","あに","おとうと","あね","いもうと"],[2,"姉","姉と 買い物に 行く。","あね","いもうと","あに","おとうと"],[2,"毎週","毎週 月よう日に 会う。","まいしゅう","まいにち","まいとし","まいばん"],[2,"午前","午前 八時に 出発する。","ごぜん","ごご","よる","ひる"],[2,"図書館","図書館で 本を かりる。","としょかん","きょうしつ","こうえん","えき"],[2,"教える","友だちに 教える。","おしえる","おぼえる","かんがえる","こたえる"],[2,"答え","答えを 書く。","こたえ","しつもん","もんだい","なまえ"],[2,"国語","国語の 本を 読む。","こくご","さんすう","りか","おんがく"],[2,"算数","算数の もんだい。","さんすう","こくご","ずこう","たいいく"],[2,"遠足","遠足に 出かける。","えんそく","うんどう","べんきょう","そうじ"],[2,"黄色","黄色い 花。","きいろ","あかいろ","あおいろ","しろいろ"],[2,"黒い","黒い ねこ。","くろい","しろい","あかい","あおい"],[2,"太い","太い 木。","ふとい","ほそい","ながい","みじかい"],[2,"細い","細い えんぴつ。","ほそい","ふとい","おもい","かるい"],[2,"広い","広い 公園。","ひろい","せまい","たかい","ひくい"],[2,"多い","人が 多い。","おおい","すくない","ちいさい","おおきい"],[2,"少ない","水が 少ない。","すくない","おおい","ながい","みじかい"],[2,"明るい","明るい へや。","あかるい","くらい","あつい","さむい"],[2,"楽しい","楽しい 一日。","たのしい","かなしい","くるしい","さびしい"],[2,"知る","答えを 知る。","しる","みる","きく","よむ"],[2,"作る","工作を 作る。","つくる","こわす","なおす","あつめる"],[2,"思う","大切だと 思う。","おもう","いう","きく","かく"],[2,"心","心を こめる。","こころ","からだ","あたま","きもち"],[2,"体","体を うごかす。","からだ","こころ","あたま","かお"],[2,"声","大きな 声で 話す。","こえ","おと","うた","ことば"],[2,"言う","名前を 言う。","いう","きく","よむ","かく"],[2,"切る","紙を 切る。","きる","はる","ぬる","おる"],[2,"止まる","車が 止まる。","とまる","すすむ","はしる","あるく"],[2,"引く","線を 引く。","ひく","おす","もつ","なげる"],[2,"点","点を つける。","てん","まる","せん","かど"],[2,"線","まっすぐな 線。","せん","てん","まる","かたち"],[2,"交番","交番で たずねる。","こうばん","ゆうびん","びょういん","ぎんこう"],[2,"店","店で 買い物する。","みせ","いえ","まち","みち"],[2,"買い物","買い物に 行く。","かいもの","たべもの","のみもの","おくりもの"],[2,"米","米を たく。","こめ","まめ","むぎ","いも"],[2,"麦","麦の 畑。","むぎ","こめ","まめ","くさ"],[2,"里","里に 帰る。","さと","まち","むら","しま"],[2,"谷","谷の 下を 見る。","たに","やま","かわ","うみ"],[2,"池","池に さかなが いる。","いけ","うみ","かわ","みず"],[2,"岩","大きな 岩。","いわ","いし","すな","つち"],[2,"船","船に のる。","ふね","くるま","でんしゃ","ひこうき"],[2,"鳥","鳥が とぶ。","とり","さかな","むし","うま"],[2,"鳴く","鳥が 鳴く。","なく","わらう","おこる","ねる"],[2,"羽","鳥の 羽。","はね","あし","つばさ","け"],[2,"毛","毛が のびる。","け","はね","つめ","かわ"],[2,"弓","弓を 引く。","ゆみ","や","けん","たて"],[2,"刀","刀を もつ。","かたな","やり","ゆみ","つるぎ"],[2,"矢","矢を はなつ。","や","ゆみ","たま","いし"],[2,"角","つのが ある。","つの","かど","まる","はし"],[2,"頭","頭を さげる。","あたま","かお","くび","むね"],[2,"顔","顔を あらう。","かお","あたま","て","あし"],[2,"首","首を まわす。","くび","かお","かた","むね"],[2,"声","声が 聞こえる。","こえ","おと","うた","もじ"],[2,"近い","学校が 近い。","ちかい","とおい","ひくい","たかい"],[2,"遠い","駅は 遠い。","とおい","ちかい","おそい","はやい"],[2,"高い","高い 山。","たかい","ひくい","やすい","ふとい"],[2,"低い","低い 木。","ひくい","たかい","ほそい","ながい"],[2,"長い","長い えんぴつ。","ながい","みじかい","ふとい","ほそい"],[2,"短い","短い 休み時間。","みじかい","ながい","おそい","はやい"]
+];
+const stages=[{name:"はじまりの草原",icon:"🌱",desc:"1年生の漢字をおさらい",g:1,monster:"ぷるるん",enemy:"🟢"},{name:"漢字の森",icon:"🌳",desc:"2年生の漢字にちょうせん",g:2,monster:"もりのゴブリン",enemy:"👺"},{name:"熟語の洞窟",icon:"💎",desc:"ことばの読み方をきたえよう",g:2,monster:"いわドラゴン",enemy:"🐲"},{name:"読み方の塔",icon:"🗼",desc:"いろいろな読み方にちょうせん",g:0,monster:"まほうつかい",enemy:"🧙"},{name:"魔王の城",icon:"🏰",desc:"1・2年生の総合チャレンジ",g:0,monster:"漢字のまおう",enemy:"👹"}];
+const fresh={xp:0,level:1,cleared:[],wins:0,badges:[],best:0,mainCharacter:"ルル",unlockedHelpers:[],activeHelper:"桃太郎",totalCorrect:0};
+let save=load(),stageIndex=0,questions=[],qi=0,correct=0,combo=0,maxCombo=0,misses=[],answered=false,enemyHP=100,heroHP=100;
+
+const mainCharacters=[
+ {name:"ルル",face:"🐟",role:"海の探検家",desc:"ひらめきで進む"},
+ {name:"ポン",face:"🦝",role:"森の探検家",desc:"あきらめずに挑戦"},
+ {name:"ミミ",face:"🐰",role:"草原の探検家",desc:"すばやくチャレンジ"}
+];
+const helpers=[
+ {name:"桃太郎",face:"🍑",skill:"ゆうきの一撃",desc:"モンスターに大ダメージ",unlock:"stage",stage:0,action:"attack",power:35},
+ {name:"金太郎",face:"💪",skill:"きんたろうパワー",desc:"モンスターに大ダメージ",unlock:"stage",stage:1,action:"attack",power:45},
+ {name:"浦島太郎",face:"🐢",skill:"りゅうぐうのヒント",desc:"まちがいの選択肢を1つ消す",unlock:"stage",stage:2,action:"hint"},
+ {name:"一寸法師",face:"⚔️",skill:"ちいさな知恵",desc:"まちがいの選択肢を2つ消す",unlock:"combo",value:10,action:"hint2"},
+ {name:"さるかに合戦",face:"🐒",skill:"なかまのれんけい",desc:"HPを少し回復する",unlock:"total",value:20,action:"heal",power:25},
+ {name:"かさじぞう",face:"笠",skill:"やさしいめぐみ",desc:"HPを大きく回復する",unlock:"all",action:"heal",power:50}
+];
+
+function load(){try{return {...fresh,...JSON.parse(localStorage.getItem("kanjiQuestSave")||"{}")}}catch(e){return {...fresh}}}
+function persist(){localStorage.setItem("kanjiQuestSave",JSON.stringify(save));updateHeader()}
+function updateHeader(){document.getElementById("headLv").textContent="Lv."+save.level;document.getElementById("headXp").textContent="⭐ "+save.xp+" EXP"}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0)}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+
+let helperUsed=false;
+function selectedMain(){return mainCharacters.find(c=>c.name===save.mainCharacter)||mainCharacters[0]}
+function selectedHelper(){return helpers.find(h=>h.name===save.activeHelper && save.unlockedHelpers.includes(h.name))||null}
+function isHelperUnlocked(h){
+ if(save.unlockedHelpers.includes(h.name))return true;
+ if(h.unlock==="stage")return save.cleared.includes(h.stage);
+ if(h.unlock==="combo")return save.best>=h.value;
+ if(h.unlock==="total")return save.totalCorrect>=h.value;
+ if(h.unlock==="all")return stages.every((_,i)=>save.cleared.includes(i));
+ return false;
+}
+function refreshUnlocks(){
+ helpers.forEach(h=>{if(isHelperUnlocked(h)&&!save.unlockedHelpers.includes(h.name))save.unlockedHelpers.push(h.name)});
+ if(!save.unlockedHelpers.includes(save.activeHelper))save.activeHelper=save.unlockedHelpers[0]||"";
+}
+function renderRoster(){
+ const mr=document.getElementById("mainRoster");mr.innerHTML="";
+ mainCharacters.forEach(c=>{
+  const b=document.createElement("button");b.className="charpick"+(save.mainCharacter===c.name?" selected":"");
+  b.innerHTML=`<span class="face">${c.face}</span><strong>${c.name}</strong><small>${c.role}</small>`;
+  b.onclick=()=>{save.mainCharacter=c.name;persist();renderRoster();};mr.appendChild(b);
+ });
+ refreshUnlocks();
+ const hr=document.getElementById("helperRoster");hr.innerHTML="";
+ helpers.forEach(h=>{
+  const unlocked=save.unlockedHelpers.includes(h.name),b=document.createElement("button");
+  b.className="helperpick"+(unlocked&&save.activeHelper===h.name?" selected":"")+(unlocked?"":" locked");
+  b.disabled=!unlocked;
+  b.innerHTML=`<span class="face">${h.face}</span><span class="meta"><strong>${unlocked?h.name:"？？？"}</strong><small>${unlocked?h.skill:(h.unlock==="stage"?"ステージクリアで獲得":h.unlock==="combo"?"10問連続正解で獲得":h.unlock==="total"?"合計20問正解で獲得":"全ステージクリアで獲得")}</small></span>`;
+  if(unlocked)b.onclick=()=>{save.activeHelper=h.name;persist();renderRoster();};
+  hr.appendChild(b);
+ });
+ document.getElementById("helperCount").textContent=save.unlockedHelpers.length+" / "+helpers.length;
+ const next=helpers.find(h=>!save.unlockedHelpers.includes(h.name));
+ document.getElementById("helperGoal").textContent=next?("つぎの助っ人：「"+next.name+"」をめざそう！"):"すべての助っ人を なかまにしたよ！";
+}
+function useHelper(){
+ if(helperUsed)return;
+ const h=selectedHelper(),q=questions[qi];
+ if(!h){document.getElementById("helperStatus").textContent="助っ人をえらぶと、力をかりられるよ！";return;}
+ let msg="";
+ if(h.action==="attack"){
+  enemyHP=Math.max(0,enemyHP-h.power);msg=h.name+"の "+h.skill+"！ "+h.power+"ダメージ！";
+  document.getElementById("monsterHp").style.width=enemyHP+"%";
+ }else if(h.action==="heal"){
+  heroHP=Math.min(100,heroHP+h.power);msg=h.name+"の "+h.skill+"！ HPが "+h.power+" 回復！";
+  document.getElementById("heroHp").style.width=heroHP+"%";
+ }else{
+  const wrong=[...document.querySelectorAll(".choice")].filter(b=>b.textContent!==q.answer&&!b.disabled);
+  const count=h.action==="hint2"?2:1;
+  shuffle(wrong).slice(0,count).forEach(b=>{b.disabled=true;b.style.opacity=".28";b.textContent="？？？";});
+  msg=h.name+"の "+h.skill+"！ まちがいの選択肢を消したよ！";
+ }
+ helperUsed=true;document.getElementById("helperAction").disabled=true;
+ document.getElementById("helperStatus").textContent=msg;
+}
+
+function renderHome(){
+ updateHeader();renderRoster();document.getElementById("levelText").textContent="レベル "+save.level+" のぼうけん者";document.getElementById("xpText").textContent="つぎのレベルまで "+(save.level*50-save.xp% (save.level*50))+" EXP";document.getElementById("xpfill").style.width=(save.xp%(save.level*50))/(save.level*50)*100+"%";
+ document.getElementById("avatar").textContent=selectedMain().face;document.getElementById("heroName").textContent=selectedMain().name+"（"+selectedMain().role+"）";
+ const map=document.getElementById("map");map.innerHTML="";
+ stages.forEach((s,i)=>{let unlocked=i===0||save.cleared.includes(i-1);let done=save.cleared.includes(i);let b=document.createElement("button");b.className="stage "+(done?"done":"")+(unlocked?"":" lock");b.disabled=!unlocked;b.innerHTML=`${done?'<span class="stamp">✓ クリア</span>':""}<span class="emoji">${s.icon}</span><strong>${s.name}</strong><small>${s.desc}</small>`;b.onclick=()=>startStage(i);map.appendChild(b)});
+ const bd=document.getElementById("badges");bd.innerHTML="";let all=[["🌟","はじめの一歩",save.wins>=1],["🔥","コンボ名人",save.best>=5],["🏅","草原のたんけん家",save.cleared.includes(0)],["💎","洞窟のたからもの",save.cleared.includes(2)],["👑","クエストマスター",save.cleared.includes(4)]];
+ all.forEach(([e,n,ok])=>{if(ok){let x=document.createElement("span");x.className="badgeitem";x.textContent=e+" "+n;bd.appendChild(x)}});
+ document.getElementById("recordline").textContent=`クリアしたステージ：${save.cleared.length} / 5　｜　最高コンボ：${save.best}`;
+}
+function startStage(i){
+ stageIndex=i;let st=stages[i];let pool=Q.filter(q=>st.g===0||q[0]===st.g);
+ if(i===2)pool=Q.filter(q=>q[0]===2 && (q[1].length>1||q[1].includes("しい")||q[1].includes("える")));
+ if(i===3)pool=Q.filter(q=>q[0]===1||q[0]===2);
+ questions=shuffle(pool).slice(0,10).map(q=>({g:q[0],word:q[1],sentence:q[2],answer:q[3],choices:shuffle(q.slice(3))}));
+ qi=0;correct=0;combo=0;maxCombo=0;misses=[];heroHP=100;enemyHP=100;helperUsed=false;show("battle");renderQuestion();
+}
+function renderQuestion(){
+ answered=false;let q=questions[qi],st=stages[stageIndex];
+ document.getElementById("stageTag").textContent=st.name;document.getElementById("qcount").textContent=`第 ${qi+1} 問 / 10問`;document.getElementById("combo").textContent="🔥 "+combo+"コンボ";document.getElementById("qprogress").style.width=(qi/10*100)+"%";
+ document.getElementById("gradeTag").textContent="小学"+q.g+"年生の漢字";document.getElementById("sentence").innerHTML=q.sentence.replace(q.word,`<span class="target">${q.word}</span>`);
+ document.getElementById("heroSprite").textContent=selectedMain().face;document.getElementById("monster").textContent=st.enemy;document.getElementById("monsterName").textContent=st.monster;document.getElementById("heroHp").style.width=heroHP+"%";document.getElementById("monsterHp").style.width=enemyHP+"%";
+ document.getElementById("feedback").className="feedback";document.getElementById("next").classList.add("hidden");
+ const active=selectedHelper();document.getElementById("activeHelperLabel").textContent=active?("助っ人："+active.face+active.name):"助っ人：なし";
+ document.getElementById("helperAction").disabled=!active||helperUsed;document.getElementById("helperStatus").textContent=active?(active.skill+"（この問題で1回つかえる）"):"ホームで助っ人をえらぼう！";let area=document.getElementById("choices");area.innerHTML="";
+ q.choices.forEach(c=>{let b=document.createElement("button");b.className="choice";b.textContent=c;b.onclick=()=>answer(c,b);area.appendChild(b)});
+}
+function answer(c,btn){
+ if(answered)return;answered=true;let q=questions[qi],ok=c===q.answer;let buttons=[...document.querySelectorAll(".choice")];buttons.forEach(b=>{b.disabled=true;if(b.textContent===q.answer)b.classList.add("correct")});
+ let fb=document.getElementById("feedback");
+ if(ok){correct++;combo++;maxCombo=Math.max(maxCombo,combo);let damage=combo>=3?35:25;enemyHP=Math.max(0,enemyHP-damage);fb.className="feedback show good";fb.textContent=combo>=3?"大せいかい！ "+combo+"コンボ！ クリティカルこうげき！":"せいかい！ モンスターに "+damage+" ダメージ！";document.getElementById("monster").classList.add("hit");setTimeout(()=>document.getElementById("monster").classList.remove("hit"),260)}
+ else{combo=0;heroHP=Math.max(15,heroHP-12);btn.classList.add("wrong");misses.push(q);fb.className="feedback show bad";fb.textContent=`おしい！ 正解は「${q.answer}」。次は読めるようにしよう！`}
+ document.getElementById("combo").textContent="🔥 "+combo+"コンボ";document.getElementById("heroHp").style.width=heroHP+"%";document.getElementById("monsterHp").style.width=enemyHP+"%";
+ document.getElementById("next").textContent=qi===9?"けっかを見る 🏆":"つぎの問題へ ➜";document.getElementById("next").classList.remove("hidden");
+}
+function finish(){
+ const previousHelperCount=(save.unlockedHelpers||[]).length;
+ let earned=correct*10+maxCombo*2+(correct===10?20:0);save.xp+=earned;save.wins++;save.totalCorrect=(save.totalCorrect||0)+correct;save.best=Math.max(save.best,maxCombo);let old=save.level;save.level=Math.floor(save.xp/50)+1;if(!save.cleared.includes(stageIndex)&&correct>=6)save.cleared.push(stageIndex);
+ refreshUnlocks();persist();show("finish");document.getElementById("score").textContent=correct+" / 10 問";document.getElementById("stars").textContent="⭐".repeat(correct>=9?3:correct>=6?2:1)+"☆".repeat(correct>=9?0:correct>=6?1:2);
+ document.getElementById("finishTitle").textContent=correct>=6?"ステージクリア！":"もう少し！";document.getElementById("finishArt").textContent=correct>=6?"🏆":"💪";document.getElementById("finishMessage").textContent=correct===10?"パーフェクト！ かんぺきだ！":correct>=8?"すばらしい！ 勇者の力がアップ！":correct>=6?"よくがんばったね！ 次の冒険へ！":"あきらめないで！ 特訓してまた来よう。";
+ document.getElementById("gain").textContent=`${earned} EXP をゲット！ ${save.level>old?"レベルアップ！ Lv."+save.level:""}`;
+ let newb=[];if(maxCombo>=5)newb.push("🔥 コンボ名人");if(correct===10)newb.push("🌟 パーフェクト");if(correct>=6&&!save.badges.includes(stageIndex)){save.badges.push(stageIndex);newb.push("🏅 ステージクリア");}refreshUnlocks();const newly=save.unlockedHelpers.slice(previousHelperCount);if(newly.length)newb.push("🎉 助っ人「"+newly.join("・")+"」をゲット！");
+ document.getElementById("newBadges").textContent=newb.join("　")||"つぎのバッジをめざそう！";persist();
+ let list=document.getElementById("mistakeList");list.innerHTML="";if(!misses.length)list.textContent="まちがえた問題は 0問！ すごい！";else misses.forEach(q=>{let d=document.createElement("div");d.className="review";d.innerHTML=`<span class="tag">小学${q.g}年生</span><br><strong style="font-size:22px">${q.word} → ${q.answer}</strong><br><span class="muted">${q.sentence}</span>`;list.appendChild(d)});
+ renderHome();
+}
+document.getElementById("helperAction").onclick=useHelper;
+document.getElementById("next").onclick=()=>{qi++;if(qi>=10)finish();else renderQuestion()};
+document.getElementById("again").onclick=()=>startStage(stageIndex);
+document.getElementById("backMap").onclick=()=>{renderHome();show("home")};
+document.getElementById("resetProgress").onclick=()=>{if(confirm("レベルやクリア記録を ぜんぶリセットしますか？")){save={...fresh};persist();renderHome()}};
+renderHome();updateHeader();
+</script></body></html>
