@@ -613,7 +613,7 @@ function load(){
  }catch(e){return {...fresh,cleared:[],badges:[],unlockedHelpers:[],kanjiStats:{}};}
 }
 let save=load();
-let stageIndex=0,questions=[],qi=0,correct=0,combo=0,maxCombo=0,misses=[],answered=false,enemyHP=100,heroHP=100,helperUsed=false,selectedMulti=new Set(),matchState=null;
+let stageIndex=0,questions=[],qi=0,correct=0,combo=0,maxCombo=0,misses=[],answered=false,enemyHP=100,enemyMaxHP=100,defeatedEnemies=0,heroHP=100,helperUsed=false,selectedMulti=new Set(),matchState=null;
 
 function persist(){
  try{localStorage.setItem("kanjiQuestSave",JSON.stringify(save));}
@@ -864,7 +864,7 @@ function startStage(i){
  stageIndex=i;const st=stages[i];
  questions=buildStageQuestions(st);
  if(questions.length<10){alert("問題を準備できませんでした。ホームにもどって、もう一度ためしてください。");return;}
- qi=0;correct=0;combo=0;maxCombo=0;misses=[];heroHP=100;enemyHP=100;helperUsed=false;
+ qi=0;correct=0;combo=0;maxCombo=0;misses=[];heroHP=100;defeatedEnemies=0;enemyMaxHP=[4,7,10].includes(i)?300:100;enemyHP=enemyMaxHP;helperUsed=false;
  show("battle");renderQuestion();
 }
 function renderQuestion(){
@@ -894,11 +894,11 @@ function renderQuestion(){
  }
  renderAvatar();
  document.getElementById("monster").textContent=st.enemy;
- document.getElementById("monsterName").textContent=st.monster;
+ document.getElementById("monsterName").textContent=st.monster+`（${defeatedEnemies+1}体目）`;
  document.getElementById("heroHp").style.width=heroHP+"%";
- document.getElementById("monsterHp").style.width=enemyHP+"%";
+ document.getElementById("monsterHp").style.width=(enemyHP/enemyMaxHP*100)+"%";
  document.getElementById("heroHpText").textContent=`HP ${heroHP} / 100`;
- document.getElementById("monsterHpText").textContent=`HP ${enemyHP} / 100`;
+ document.getElementById("monsterHpText").textContent=`HP ${enemyHP} / ${enemyMaxHP}`;
  document.getElementById("heroDamage").textContent="";
  document.getElementById("monsterDamage").textContent="";
  document.getElementById("heroSprite").classList.remove("damage");
@@ -1029,9 +1029,9 @@ function answerQuestion(ok,pairResults){
  }
  document.getElementById("combo").textContent="🔥 "+combo+"コンボ";
  document.getElementById("heroHp").style.width=heroHP+"%";
- document.getElementById("monsterHp").style.width=enemyHP+"%";
+ document.getElementById("monsterHp").style.width=(enemyHP/enemyMaxHP*100)+"%";
  document.getElementById("heroHpText").textContent=`HP ${heroHP} / 100`;
- document.getElementById("monsterHpText").textContent=`HP ${enemyHP} / 100`;
+ document.getElementById("monsterHpText").textContent=`HP ${enemyHP} / ${enemyMaxHP}`;
  const hitTarget=document.getElementById(ok?"monster":"heroSprite");
  hitTarget.classList.remove("damage");void hitTarget.offsetWidth;hitTarget.classList.add("damage");
  document.getElementById(ok?"monsterDamage":"heroDamage").textContent=ok?`-${damage}`:`-${received}`;
@@ -1039,7 +1039,7 @@ function answerQuestion(ok,pairResults){
  const fb=document.getElementById("feedback");
  fb.className="feedback show "+(ok?"good":"bad");
  if(ok){
-  fb.innerHTML=rubyText(combo>=3?"大せいかい！ "+combo+"コンボ！ クリティカルこうげき！":"せいかい！ モンスターに ダメージ！");
+  fb.innerHTML=rubyText(enemyHP<=0?"せいかい！ モンスターを たおした！ つぎの問題で あたらしい敵があらわれるよ！":(combo>=3?"大せいかい！ "+combo+"コンボ！ クリティカルこうげき！":"せいかい！ モンスターに ダメージ！"));
  }else{
   fb.innerHTML=rubyText("おしい！ 正解は「")+escapeHTML(correctAnswerText(q))+rubyText("」。もう一度たしかめよう！");
  }
@@ -1055,8 +1055,8 @@ function useHelper(){
  if(!h){document.getElementById("helperStatus").textContent="助っ人をえらぶと、力をかりられるよ！";return;}
  let msg="";
  if(h.action==="attack"){
-  const helperDamage=Math.round(h.power*(1+currentWeapon().attack));enemyHP=Math.max(0,enemyHP-helperDamage);msg=h.name+"の "+h.skill+"！ "+helperDamage+"ダメージ！";
-  document.getElementById("monsterHp").style.width=enemyHP+"%";document.getElementById("monsterHpText").textContent=`HP ${enemyHP} / 100`;
+  const helperDamage=Math.round(h.power*(1+currentWeapon().attack));enemyHP=Math.max(0,enemyHP-helperDamage);msg=h.name+"の "+h.skill+"！ "+helperDamage+"ダメージ！"+(enemyHP<=0?" モンスターをたおしたよ！":"");
+  document.getElementById("monsterHp").style.width=(enemyHP/enemyMaxHP*100)+"%";document.getElementById("monsterHpText").textContent=`HP ${enemyHP} / ${enemyMaxHP}`;
  }else if(h.action==="heal"){
   heroHP=Math.min(100,heroHP+h.power);msg=h.name+"の "+h.skill+"！ HPが "+h.power+" 回復！";
   document.getElementById("heroHp").style.width=heroHP+"%";document.getElementById("heroHpText").textContent=`HP ${heroHP} / 100`;
@@ -1107,7 +1107,17 @@ function finish(){
  persist();renderHome();
 }
 document.getElementById("helperAction").onclick=useHelper;
-document.getElementById("next").onclick=()=>{qi++;if(qi>=10)finish();else renderQuestion();};
+document.getElementById("next").onclick=()=>{
+ qi++;
+ if(qi>=10){finish();return;}
+ // 敵を倒していたら、次の問題で新しい敵が登場する。10問の学習は必ず最後まで続く。
+ if(enemyHP<=0){
+  defeatedEnemies++;
+  enemyHP=enemyMaxHP;
+  
+ }
+ renderQuestion();
+};
 document.getElementById("again").onclick=()=>startStage(stageIndex);
 document.getElementById("backMap").onclick=()=>{renderHome();show("home");};
 document.getElementById("resetProgress").onclick=()=>{if(confirm("レベルやクリア記録を ぜんぶリセットしますか？")){save={...fresh,cleared:[],badges:[],unlockedHelpers:[],kanjiStats:{}};persist();renderHome();}};
