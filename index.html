@@ -899,11 +899,13 @@ function renderQuestion(){
  document.getElementById("monsterHp").style.width=enemyHP+"%";
  document.getElementById("heroHpText").textContent=`HP ${heroHP} / 100`;
  document.getElementById("monsterHpText").textContent=`HP ${enemyHP} / 100`;
- const hitTarget=document.getElementById(ok?"monster":"heroSprite");
- hitTarget.classList.remove("damage");void hitTarget.offsetWidth;hitTarget.classList.add("damage");
- document.getElementById(ok?"monsterDamage":"heroDamage").textContent=ok?`-${damage}`:`-${received}`;
+ document.getElementById("heroDamage").textContent="";
+ document.getElementById("monsterDamage").textContent="";
+ document.getElementById("heroSprite").classList.remove("damage");
+ document.getElementById("monster").classList.remove("damage");
  document.getElementById("battleGearText").textContent=`そうび：${currentWeapon().icon}${currentWeapon().name}（攻撃 +${Math.round(currentWeapon().attack*100)}%）／${currentArmor().icon}${currentArmor().name}（防御 +${Math.round(currentArmor().defense*100)}%）`;
  document.getElementById("feedback").className="feedback";
+ document.getElementById("feedback").textContent="";
  document.getElementById("next").classList.add("hidden");
  const active=selectedHelper();
  document.getElementById("activeHelperLabel").textContent=active?("助っ人："+active.face+active.name):"助っ人：なし";
